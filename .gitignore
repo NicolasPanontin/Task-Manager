@@ -10,3 +10,11 @@ __pycache__/
 
 # Banco de dados local (ignorado para não expor suas tarefas pessoais)
 tasks.json
+
+# Arquivos sensíveis
+.env
+.env.*
+*.log
+*.pem
+secrets/
+*.bat
