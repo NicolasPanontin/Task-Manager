@@ -1,0 +1,12 @@
+# Ambientes Virtuais
+venv/
+env/
+.venv/
+
+# Caches do Python e Pytest
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Banco de dados local (ignorado para não expor suas tarefas pessoais)
+tasks.json

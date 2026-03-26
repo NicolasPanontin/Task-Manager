@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Web</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Verdana, sans-serif; background-color: #f4f7f6; color: #333; max-width: 650px; margin: 0 auto; padding: 30px 20px; }
+        h1 { text-align: center; color: #2c3e50; font-size: 2.2rem; margin-bottom: 30px; }
+        .task-form { display: flex; margin-bottom: 25px; gap: 10px; }
+        .task-form input { flex-grow: 1; padding: 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 16px; }
+        .task-form button { padding: 12px 24px; background-color: #27ae60; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 600; }
+        .task-form button:hover { background-color: #2ecc71; }
+        .flash { background-color: #e74c3c; color: white; padding: 12px; margin-bottom: 20px; border-radius: 6px; text-align: center; font-weight: 500; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { background: white; margin-bottom: 12px; padding: 16px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; border-left: 5px solid #bdc3c7; }
+        li.completed { border-left-color: #2ecc71; background-color: #f8f9fa; }
+        .task-info { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+        .task-status { font-family: monospace; font-weight: bold; color: #7f8c8d; }
+        .task-id { color: #95a5a6; font-weight: bold; }
+        .task-title { word-break: break-all; color: #2c3e50; }
+        .completed .task-title { text-decoration: line-through; color: #95a5a6; }
+        .actions { display: flex; gap: 8px; }
+        .btn-complete { background-color: #3498db; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        .btn-complete:hover { background-color: #2980b9; }
+        .btn-complete:disabled { background-color: #bdc3c7; cursor: default; }
+        .btn-delete { background-color: #e74c3c; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        .btn-delete:hover { background-color: #c0392b; }
+        .empty-state { text-align: center; color: #7f8c8d; font-style: italic; margin-top: 30px; padding: 20px; background: white; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>✓ Gerenciador de Tarefas Web</h1>
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    <form class="task-form" action="{{ url_for('add_task') }}" method="POST">
+        <input type="text" name="title" placeholder="O que precisa ser feito hoje?" required autocomplete="off">
+        <button type="submit">Adicionar</button>
+    </form>
+    {% if tasks %}
+        <ul>
+            {% for task in tasks %}
+                <li class="{{ 'completed' if task.concluida else '' }}">
+                    <div class="task-info">
+                        <span class="task-status">{{ '[x]' if task.concluida else '[ ]' }}</span>
+                        <span class="task-id">{{ task.id }} -</span>
+                        <span class="task-title">{{ task.titulo }}</span>
+                    </div>
+                    <div class="actions">
+                        {% if not task.concluida %}
+                            <form action="{{ url_for('complete_task', task_id=task.id) }}" method="POST" style="margin: 0;">
+                                <button type="submit" class="btn-complete">Concluir</button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn-complete" disabled>Concluída</button>
+                        {% endif %}
+                        <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('ALERTA: Tem certeza que deseja remover a tarefa {{ task.id }}?');">
+                            <button type="submit" class="btn-delete">Remover</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="empty-state">Lista limpa e organizada. Adicione uma tarefa!</div>
+    {% endif %}
+</body>
+</html>
